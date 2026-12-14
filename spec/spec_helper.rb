@@ -1,0 +1,12 @@
+# frozen_string_literal: true
+
+require "cgm"
+require_relative "support/cgm_builder"
+require_relative "support/cgm_fixtures"
+
+RSpec.configure do |config|
+  config.disable_monkey_patching!
+  config.expect_with :rspec do |expectations|
+    expectations.syntax = :expect
+  end
+end

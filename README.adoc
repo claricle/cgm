@@ -1,0 +1,172 @@
+= Cgm
+
+image:https://img.shields.io/badge/license-BSD_3--Clause-blue.svg[BSD 3-Clause license, link=https://github.com/claricle/cgm/blob/main/LICENSE]
+
+Cgm is a pure-Ruby model of CGM (Computer Graphics Metafile). The metafile
+standard ISO/IEC 8632 defines a container for two-dimensional vector and
+raster pictures, and the aerospace, defence and aviation documentation
+worlds depend on it: S1000D, the specification for technical publications,
+names the WebCGM profile of the standard as one of its exchange formats for
+illustrations. A program that reads such documentation therefore needs a
+faithful reader for the metafile, and this gem provides the entry layer of
+that capability: it parses the binary encoding that ISO/IEC 8632-3 defines,
+exposes the parsed metafile as a typed element model, and serializes a
+parsed metafile back to bytes without change.
+
+This release is the foundation slice of the model. It reads the binary
+encoding, which is the encoding that real metafiles carry in practice; the
+clear-text encoding of ISO/IEC 8632-2 is a follow-up slice.
+
+== Installation
+
+[source,sh]
+----
+gem install cgm
+----
+
+== Usage
+
+[source,ruby]
+----
+require "cgm"
+
+# Parse binary metafile octets into a document. Parsing never raises for a
+# fault in the metafile; the errors are on the document instead.
+document = Cgm.parse(File.binread("drawing.cgm"))
+
+document.valid?                    # => true
+document.version                   # => 1
+document.font_list                 # => ["Helvetica", "Times New Roman"]
+document.character_coding_announcer # => :basic_7_bit
+
+# Walk the elements in stream order.
+document.elements.each do |element|
+  puts "#{element.class_name} #{element.name}"
+end
+
+# Inspect the pictures of the metafile.
+document.pictures.each do |picture|
+  puts picture.name
+  puts picture.vdc_extent.second_corner.to_h.inspect
+end
+
+# Reproduce the metafile byte for byte.
+File.binwrite("copy.cgm", document.to_binary)
+----
+
+== What is parsed
+
+The binary encoding carries no separate file header. The metafile is a
+sequence of elements, and every element begins with a header word in which
+bits 15 to 12 carry the element class, bits 11 to 5 carry the element
+identifier, and bits 4 to 0 carry the length of the parameter list in
+octets. A length of 31 octets introduces the long form, in which every
+partition of the parameter list carries its own 16-bit length word and in
+which the high bit of a length word announces a further partition. A
+parameter list whose length is odd is followed by one null padding octet,
+which is framing and not parameter data; the padding rules of the long form
+apply to every partition. The parser implements this framing exactly, and
+the specifications of this gem construct their fixtures octet by octet in
+order to prove it.
+
+The typed element layer covers the core drawing surface of the standard:
+
+* *Delimiters*: BEGIN METAFILE, END METAFILE, BEGIN PICTURE, BEGIN PICTURE
+  BODY, END PICTURE, and the further delimiters of the standard, among them
+  BEGIN SEGMENT and END SEGMENT. The standard defines no page elements; the
+  picture is the page unit of a metafile, and `Cgm::Document#pictures`
+  reports the picture boundaries with their names and their VDC extents.
+* *Metafile descriptors*: METAFILE VERSION, METAFILE DESCRIPTION, VDC TYPE,
+  INTEGER PRECISION, REAL PRECISION, INDEX PRECISION, COLOUR PRECISION, MAX
+  COLOUR INDEX, FONT LIST, CHARACTER CODING ANNOUNCER, NAME PRECISION and
+  MAXIMUM VDC EXTENT.
+* *Picture descriptors*: SCALING MODE, COLOUR SELECTION MODE, the three
+  width and size specification modes, VDC EXTENT and BACKGROUND COLOUR.
+* *Control elements*: VDC INTEGER PRECISION, VDC REAL PRECISION, AUXILIARY
+  COLOUR, TRANSPARENCY, CLIP RECTANGLE, CLIP INDICATOR and the further
+  clipping and region controls.
+* *Graphical primitives*: POLYLINE, POLYMARKER, TEXT, RESTRICTED TEXT,
+  APPEND TEXT, POLYGON, RECTANGLE, CIRCLE and ELLIPSE.
+* *Attributes*: the line, marker, text, fill and edge attributes whose
+  parameter layout the standard fixes verifiably, among them LINE TYPE,
+  LINE WIDTH, LINE COLOUR, TEXT PRECISION, CHARACTER HEIGHT, INTERIOR
+  STYLE, FILL COLOUR, EDGE WIDTH, EDGE COLOUR and EDGE VISIBILITY.
+
+An element that this release does not type is retained in full: its
+parameter octets stay in the element, so the census of
+`Cgm::Document#census` counts it and serialization reproduces it.
+
+== The precision machinery
+
+The binary encoding defines no fixed width for its numbers. The standard
+fixes the default widths at the start of a metafile, the metafile descriptor
+elements set the widths that last for the whole metafile, and the picture
+descriptor and control elements set the widths that take their defaults
+again at every BEGIN PICTURE. INTEGER PRECISION, for example, narrows or
+widens every integer parameter that follows it, INDEX PRECISION does the
+same for indices, and VDC INTEGER PRECISION changes the width of every
+coordinate that follows it, which changes the byte length of every point
+list, circle and text element afterwards.
+
+The parser carries these widths as state and decodes each parameter list
+with the state at the position of the element. A precision element decodes
+its own parameter with the width that was in force before it, as the
+standard requires. The specifications prove the machinery with a fixture in
+which the precision switches mid-stream: a polyline that is eight octets at
+a 16-bit VDC integer precision becomes four octets after a switch to eight
+bits and eight octets again after a switch to thirty-two, and a second
+picture proves that the picture-scoped widths take their defaults again.
+
+Real numbers follow the same machinery. The parser reads both real forms
+that the standard defines: the fixed-point form, whose whole part is signed
+and whose fraction is unsigned, and the floating-point form, which the
+standard defines with an explicit sign, a biased exponent and a fraction,
+for the 32-bit and the 64-bit widths. The parser returns exact rational
+values for the fixed-point form, so a coordinate such as 1.5 compares
+equal to the rational three halves.
+
+== The round-trip invariant
+
+`Cgm::Document#to_binary` serializes the parsed document back to octets by
+replaying the wire image of every element. The invariant of this gem is
+that a parse followed by a serialization reproduces a well-formed metafile
+byte for byte: the header forms, the partition boundaries, the padding
+octets and the parameter octets all survive. The specifications assert this
+invariant for every fixture, including the fixtures that exercise the long
+form and its partitions.
+
+== Errors
+
+Parsing never raises for a fault in the metafile. A framing fault becomes a
+`Cgm::TruncatedElement`, which the document carries in `Cgm::Document#errors`
+together with the octet offset at which the fault was found, and the parse
+stops there, so the elements read before the fault remain available. A
+parameter list that does not match the data types of its element becomes a
+`Cgm::BadLength`, and the element stays in place with its octets undecoded.
+An element stream that ends without END METAFILE becomes `Cgm::MissingEnd`.
+The three errors derive from `Cgm::Error`.
+
+== What this release does not do
+
+This release reads the binary encoding only. A metafile in the clear-text
+encoding, which begins with the characters `BEGMF`, is not parsed by this
+release, and the clear-text encoding is the next slice of the model. The
+release does not validate a metafile against the WebCGM profile, does not
+transform CGM into SVG, and does not decode the character sets of the
+standard: strings are exposed as the octets that the metafile carries. The
+representation elements of the picture descriptor, the segment and compound
+delimiters, and the remaining primitives and attributes are inventoried and
+counted, but their parameter lists are kept undecoded in this slice.
+
+== Development
+
+[source,sh]
+----
+bundle install
+rake spec
+rake rubocop
+----
+
+The specifications build every fixture octet by octet with the generator in
+`spec/support/cgm_builder.rb`, which restates the encoding independently of
+the library; no third-party metafile participates in the suite.
