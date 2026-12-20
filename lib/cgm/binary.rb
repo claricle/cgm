@@ -5,6 +5,7 @@ module Cgm
   module Binary
     autoload :Cursor, "cgm/binary/cursor"
     autoload :Decoder, "cgm/binary/decoder"
+    autoload :Framer, "cgm/binary/framer"
     autoload :Parser, "cgm/binary/parser"
   end
 end

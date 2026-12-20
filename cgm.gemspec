@@ -12,10 +12,12 @@ Gem::Specification.new do |spec|
                  "validate computer graphics metafiles"
   spec.description = <<~HEREDOC
     Cgm is a pure-Ruby model of CGM (Computer Graphics Metafile, ISO/IEC
-    8632). This release reads the binary encoding of ISO/IEC 8632-3 into a
-    typed element model with the full precision machinery of the standard,
-    exposes an inspection API over the parsed document, and serializes a
-    parsed metafile back byte for byte.
+    8632). It reads the binary encoding of ISO/IEC 8632-3 and the clear-text
+    encoding of ISO/IEC 8632-4 into a typed element model with the full
+    precision machinery of the standard, exposes an inspection API over the
+    parsed document, serializes a parsed metafile back byte for byte or to
+    canonical clear text, and validates metafiles against the WebCGM 2.1
+    profile.
   HEREDOC
 
   spec.homepage = "https://github.com/claricle/cgm"

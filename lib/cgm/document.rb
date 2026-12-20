@@ -19,11 +19,14 @@ module Cgm
     VDC_EXTENT = [2, 6].freeze
     END_PICTURE = [0, 5].freeze
 
-    attr_reader :elements, :errors
+    attr_reader :elements, :errors, :encoding
 
-    def initialize(elements: [], errors: [])
+    # +encoding+ is +:binary+ for a document parsed from ISO/IEC 8632-3 and
+    # +:clear_text+ for a document parsed from ISO/IEC 8632-4.
+    def initialize(elements: [], errors: [], encoding: :binary)
       @elements = elements
       @errors = errors
+      @encoding = encoding
     end
 
     def each(&)
@@ -40,9 +43,18 @@ module Cgm
     end
 
     # The wire image of every element, which reproduces the parsed metafile
-    # byte for byte.
+    # byte for byte. A clear-text document serializes to the canonical
+    # binary framing of its elements.
     def to_binary
       elements.map(&:wire).join
+    end
+
+    # The canonical clear-text serialization (ISO/IEC 8632-4) of the
+    # document. Every element is rendered from its parameter octets with
+    # the precision state in force at that element, so a binary document
+    # and its clear-text round trip render the same element parameters.
+    def to_cleartext
+      ClearText.serialize(self)
     end
 
     # The census of the elements, keyed by element class and then by element
