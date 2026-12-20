@@ -8,12 +8,19 @@ module Cgm
   autoload :TruncatedElement, "cgm/errors"
   autoload :BadLength, "cgm/errors"
   autoload :MissingEnd, "cgm/errors"
+  autoload :ClearTextError, "cgm/errors"
 
   # General-purpose value types
   autoload :Precision, "cgm/precision"
 
   # The binary encoding reader of ISO/IEC 8632-3
   autoload :Binary, "cgm/binary"
+
+  # The clear-text encoding reader and writer of ISO/IEC 8632-4
+  autoload :ClearText, "cgm/cleartext"
+
+  # Profile validation
+  autoload :WebCGM, "cgm/webcgm"
 
   # The typed metafile model
   autoload :Catalogue, "cgm/catalogue"
@@ -34,6 +41,19 @@ module Cgm
     #   document.pictures.size   # => 1
     def parse(octets)
       Binary::Parser.new(octets).parse
+    end
+
+    # One-shot: clear-text metafile octets (ISO/IEC 8632-4) -> +Document+.
+    #
+    # Clear text is text, not a binary stream, so a malformed metafile
+    # raises {ClearTextError} with the byte offset of the fault instead of
+    # returning an error-carrying document.
+    #
+    # Example:
+    #   document = Cgm.parse_cleartext("BEGMF 'p'; ENDMF;")
+    #   document.encoding        # => :clear_text
+    def parse_cleartext(octets)
+      ClearText.parse(octets)
     end
   end
 end

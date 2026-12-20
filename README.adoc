@@ -9,13 +9,11 @@ worlds depend on it: S1000D, the specification for technical publications,
 names the WebCGM profile of the standard as one of its exchange formats for
 illustrations. A program that reads such documentation therefore needs a
 faithful reader for the metafile, and this gem provides the entry layer of
-that capability: it parses the binary encoding that ISO/IEC 8632-3 defines,
-exposes the parsed metafile as a typed element model, and serializes a
-parsed metafile back to bytes without change.
-
-This release is the foundation slice of the model. It reads the binary
-encoding, which is the encoding that real metafiles carry in practice; the
-clear-text encoding of ISO/IEC 8632-2 is a follow-up slice.
+that capability: it parses the binary encoding that ISO/IEC 8632-3 defines
+and the clear-text encoding that ISO/IEC 8632-4 defines, exposes the parsed
+metafile as a typed element model, serializes a parsed metafile back to
+bytes without change or to canonical clear text, and validates a metafile
+against the WebCGM 2.1 profile.
 
 == Installation
 
@@ -52,6 +50,18 @@ end
 
 # Reproduce the metafile byte for byte.
 File.binwrite("copy.cgm", document.to_binary)
+
+# Parse a clear-text metafile (ISO/IEC 8632-4). Unlike the binary parser,
+# malformed clear text raises Cgm::ClearTextError with the byte offset.
+text_document = Cgm.parse_cleartext(File.read("drawing.cgmtext"))
+text_document.encoding       # => :clear_text
+text_document.to_cleartext   # => canonical clear-text serialization
+
+# Validate a metafile against the WebCGM 2.1 profile.
+report = Cgm::WebCGM.validate(document)
+report.valid?                # => true when no error diagnostics
+report.diagnostics.each { |diagnostic| puts diagnostic }
+report.has_code?(:missing_font_list)
 ----
 
 == What is parsed
@@ -111,7 +121,9 @@ list, circle and text element afterwards.
 The parser carries these widths as state and decodes each parameter list
 with the state at the position of the element. A precision element decodes
 its own parameter with the width that was in force before it, as the
-standard requires. The specifications prove the machinery with a fixture in
+standard requires. The clear-text parser carries the same state and builds
+the canonical binary parameter list of each clear-text element with it. The
+specifications prove the machinery with a fixture in
 which the precision switches mid-stream: a polyline that is eight octets at
 a 16-bit VDC integer precision becomes four octets after a switch to eight
 bits and eight octets again after a switch to thirty-two, and a second
@@ -144,19 +156,59 @@ stops there, so the elements read before the fault remain available. A
 parameter list that does not match the data types of its element becomes a
 `Cgm::BadLength`, and the element stays in place with its octets undecoded.
 An element stream that ends without END METAFILE becomes `Cgm::MissingEnd`.
-The three errors derive from `Cgm::Error`.
+The three binary errors and `Cgm::ClearTextError` derive from `Cgm::Error`.
+
+== The clear-text encoding
+
+The clear-text encoding of ISO/IEC 8632-4 is a stream of elements in which
+each element starts with a mnemonic element name, carries parameters
+separated by whitespace or commas, and ends with a `;` or `/` element
+delimiter. Strings are enclosed in matching apostrophes or double quotes,
+with the delimiter doubled inside the string; numbers are decimal or based
+integers (`16#FF`) or decimal reals; points are two VDC numbers optionally
+grouped in parentheses; comments are `% ... %`; the standard's null
+characters (`_` and `$`) are ignored outside strings, and case is
+insignificant outside strings. The parser also accepts a `~` line
+continuation and `~`-escaped delimiters inside strings.
+
+`Cgm.parse_cleartext` or `Cgm::ClearText.parse` reads the clear-text
+encoding into the same `Cgm::Document` model as the binary path. A
+malformed metafile raises `Cgm::ClearTextError`, which derives from
+`Cgm::Error`, carries the byte offset of the fault and a `code` naming the
+fault (such as `:unterminated_string`, `:omitted_parameter` or
+`:unsupported_precision`). `Cgm::Document#to_cleartext` and
+`Cgm::ClearText.serialize` write the canonical clear-text serialization of
+either a binary or a clear-text document, and serializing again after a
+reparse is stable.
+
+The parser uses the same precision machinery as the binary encoding:
+precision switches change the widths used to build the canonical binary
+parameter list stored on each element, so a clear-text document feeds the
+same census, picture and validation pipeline as a binary document.
+
+== WebCGM 2.1 validation
+
+`Cgm::WebCGM.validate(document)` walks a parsed document and returns a
+`Cgm::WebCGM::ValidationReport` whose `diagnostics` carry a `code`, a
+`severity` (`:error` or `:warning`), the `offset` of the offending element
+and a `message`. `valid?` is true when no error-severity diagnostic was
+found, `empty?` when there is no diagnostic at all, and `has_code?` tests
+for a fault code. The validator enforces the binary encoding, the
+permitted element set, the required delimiters and descriptors, a single
+picture, metafile versions 1 to 4, the metric scaling mode, the basic
+8-bit character coding announcer, the metafile description's `ProfileId`,
+`ProfileEd` and `ColourClass` keywords, non-zero VDC extents and clip
+rectangles, the permitted precision values, and the font and character-set
+lists that graphical text requires.
 
 == What this release does not do
 
-This release reads the binary encoding only. A metafile in the clear-text
-encoding, which begins with the characters `BEGMF`, is not parsed by this
-release, and the clear-text encoding is the next slice of the model. The
-release does not validate a metafile against the WebCGM profile, does not
-transform CGM into SVG, and does not decode the character sets of the
-standard: strings are exposed as the octets that the metafile carries. The
-representation elements of the picture descriptor, the segment and compound
-delimiters, and the remaining primitives and attributes are inventoried and
-counted, but their parameter lists are kept undecoded in this slice.
+This release does not transform CGM into SVG and does not decode the
+character sets of the standard: strings are exposed as the octets that the
+metafile carries. The representation elements of the picture descriptor,
+the segment and compound delimiters, and the remaining primitives and
+attributes are inventoried and counted, but their parameter lists are kept
+undecoded in this slice.
 
 == Development
 

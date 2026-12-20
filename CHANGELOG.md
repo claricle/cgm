@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- The clear-text encoding of CGM (ISO/IEC 8632-4): `Cgm.parse_cleartext` and
+  `Cgm::ClearText.parse` read clear-text metafiles into the same typed
+  `Cgm::Document` model as the binary path, with comments, quoted strings and
+  doubled-delimiter escapes, `~` continuations, based integers, and the full
+  precision-switch machinery building canonical binary parameters for each
+  element. `Cgm::Document#to_cleartext` and `Cgm::ClearText.serialize` write
+  the canonical clear-text serialization. `Cgm::ClearTextError` reports a
+  fault code and the byte offset of malformed input.
+- `Cgm::Document#encoding` reports `:binary` or `:clear_text`.
+- WebCGM 2.1 profile validation: `Cgm::WebCGM.validate(document)` returns a
+  `ValidationReport` of typed diagnostics (code, severity, offset, message)
+  covering the binary encoding, permitted elements, delimiter structure,
+  versions, description keywords, scaling mode, character coding, extents,
+  precision values, interior styles and text font/character-set lists.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

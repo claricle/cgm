@@ -3,6 +3,8 @@
 require "cgm"
 require_relative "support/cgm_builder"
 require_relative "support/cgm_fixtures"
+require_relative "support/cleartext_fixtures"
+require_relative "support/webcgm_fixtures"
 
 RSpec.configure do |config|
   config.disable_monkey_patching!
