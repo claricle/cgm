@@ -52,12 +52,12 @@ jobs:
           gem_file=$(ls cgm-*.gem)
           if push_out=$(gem push "$gem_file" 2>&1); then
             echo "$push_out"
-            exit 0
+          else
+            rc=$?
+            echo "$push_out"
+            if printf '%s' "$push_out" | grep -qiE 'already been pushed|Repushing of gem versions is not allowed'; then
+              echo "::notice title=Idempotent publish::$gem_file already on rubygems.org; treating as success."
+              exit 0
+            fi
+            exit "$rc"
           fi
-          rc=$?
-          echo "$push_out"
-          if printf '%s' "$push_out" | grep -qiE 'already been pushed|Repushing of gem versions is not allowed'; then
-            echo "::notice title=Idempotent publish::$gem_file already on rubygems.org; treating as success."
-            exit 0
-          fi
-          exit "$rc"
