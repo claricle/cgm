@@ -1,14 +1,14 @@
 name: release
 
-# Publishes the cgm gem to rubygems.org through Trusted Publishing (OIDC):
+# Publishes the eikogram-cgm gem to rubygems.org through Trusted Publishing (OIDC):
 # the rubygems/configure-rubygems-credentials step exchanges the Actions
 # id-token for a short-lived push credential. The gem's Trusted Publisher
-# entry on rubygems.org must allow owner=claricle, repo=cgm,
+# entry on rubygems.org must allow owner=eikogram, repo=eikogram-cgm-ruby,
 # workflow=release.yml (a pending trusted publisher while the gem does not
 # exist yet; the first push then claims the name).
 #
 # Owner-gated via workflow_dispatch. Versions are bumped in
-# lib/cgm/version.rb before dispatching; an already-pushed gem/version is
+# lib/eikogram/cgm/version.rb before dispatching; an already-pushed gem/version is
 # treated as success so re-dispatching is idempotent.
 on:
   workflow_dispatch:

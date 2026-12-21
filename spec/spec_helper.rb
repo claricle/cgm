@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "cgm"
+require "eikogram/cgm"
 require_relative "support/cgm_builder"
 require_relative "support/cgm_fixtures"
 require_relative "support/cleartext_fixtures"

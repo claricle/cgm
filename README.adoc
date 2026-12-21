@@ -1,8 +1,8 @@
-= Cgm
+= Eikogram::Cgm
 
-image:https://img.shields.io/badge/license-BSD_3--Clause-blue.svg[BSD 3-Clause license, link=https://github.com/claricle/cgm-ruby/blob/main/LICENSE]
+image:https://img.shields.io/badge/license-BSD_3--Clause-blue.svg[BSD 3-Clause license, link=https://github.com/eikogram/eikogram-cgm-ruby/blob/main/LICENSE]
 
-Cgm is a pure-Ruby model of CGM (Computer Graphics Metafile). The metafile
+Eikogram::Cgm is a pure-Ruby model of CGM (Computer Graphics Metafile). The metafile
 standard ISO/IEC 8632 defines a container for two-dimensional vector and
 raster pictures, and the aerospace, defence and aviation documentation
 worlds depend on it: S1000D, the specification for technical publications,
@@ -19,18 +19,18 @@ against the WebCGM 2.1 profile.
 
 [source,sh]
 ----
-gem install cgm
+gem install eikogram-cgm
 ----
 
 == Usage
 
 [source,ruby]
 ----
-require "cgm"
+require "eikogram/cgm"
 
 # Parse binary metafile octets into a document. Parsing never raises for a
 # fault in the metafile; the errors are on the document instead.
-document = Cgm.parse(File.binread("drawing.cgm"))
+document = Eikogram::Cgm.parse(File.binread("drawing.cgm"))
 
 document.valid?                    # => true
 document.version                   # => 1
@@ -52,13 +52,13 @@ end
 File.binwrite("copy.cgm", document.to_binary)
 
 # Parse a clear-text metafile (ISO/IEC 8632-4). Unlike the binary parser,
-# malformed clear text raises Cgm::ClearTextError with the byte offset.
-text_document = Cgm.parse_cleartext(File.read("drawing.cgmtext"))
+# malformed clear text raises Eikogram::Cgm::ClearTextError with the byte offset.
+text_document = Eikogram::Cgm.parse_cleartext(File.read("drawing.cgmtext"))
 text_document.encoding       # => :clear_text
 text_document.to_cleartext   # => canonical clear-text serialization
 
 # Validate a metafile against the WebCGM 2.1 profile.
-report = Cgm::WebCGM.validate(document)
+report = Eikogram::Cgm::WebCGM.validate(document)
 report.valid?                # => true when no error diagnostics
 report.diagnostics.each { |diagnostic| puts diagnostic }
 report.has_code?(:missing_font_list)
@@ -84,7 +84,7 @@ The typed element layer covers the core drawing surface of the standard:
 * *Delimiters*: BEGIN METAFILE, END METAFILE, BEGIN PICTURE, BEGIN PICTURE
   BODY, END PICTURE, and the further delimiters of the standard, among them
   BEGIN SEGMENT and END SEGMENT. The standard defines no page elements; the
-  picture is the page unit of a metafile, and `Cgm::Document#pictures`
+  picture is the page unit of a metafile, and `Eikogram::Cgm::Document#pictures`
   reports the picture boundaries with their names and their VDC extents.
 * *Metafile descriptors*: METAFILE VERSION, METAFILE DESCRIPTION, VDC TYPE,
   INTEGER PRECISION, REAL PRECISION, INDEX PRECISION, COLOUR PRECISION, MAX
@@ -104,7 +104,7 @@ The typed element layer covers the core drawing surface of the standard:
 
 An element that this release does not type is retained in full: its
 parameter octets stay in the element, so the census of
-`Cgm::Document#census` counts it and serialization reproduces it.
+`Eikogram::Cgm::Document#census` counts it and serialization reproduces it.
 
 == The precision machinery
 
@@ -139,7 +139,7 @@ equal to the rational three halves.
 
 == The round-trip invariant
 
-`Cgm::Document#to_binary` serializes the parsed document back to octets by
+`Eikogram::Cgm::Document#to_binary` serializes the parsed document back to octets by
 replaying the wire image of every element. The invariant of this gem is
 that a parse followed by a serialization reproduces a well-formed metafile
 byte for byte: the header forms, the partition boundaries, the padding
@@ -150,13 +150,13 @@ form and its partitions.
 == Errors
 
 Parsing never raises for a fault in the metafile. A framing fault becomes a
-`Cgm::TruncatedElement`, which the document carries in `Cgm::Document#errors`
+`Eikogram::Cgm::TruncatedElement`, which the document carries in `Eikogram::Cgm::Document#errors`
 together with the octet offset at which the fault was found, and the parse
 stops there, so the elements read before the fault remain available. A
 parameter list that does not match the data types of its element becomes a
-`Cgm::BadLength`, and the element stays in place with its octets undecoded.
-An element stream that ends without END METAFILE becomes `Cgm::MissingEnd`.
-The three binary errors and `Cgm::ClearTextError` derive from `Cgm::Error`.
+`Eikogram::Cgm::BadLength`, and the element stays in place with its octets undecoded.
+An element stream that ends without END METAFILE becomes `Eikogram::Cgm::MissingEnd`.
+The three binary errors and `Eikogram::Cgm::ClearTextError` derive from `Eikogram::Cgm::Error`.
 
 == The clear-text encoding
 
@@ -171,13 +171,13 @@ characters (`_` and `$`) are ignored outside strings, and case is
 insignificant outside strings. The parser also accepts a `~` line
 continuation and `~`-escaped delimiters inside strings.
 
-`Cgm.parse_cleartext` or `Cgm::ClearText.parse` reads the clear-text
-encoding into the same `Cgm::Document` model as the binary path. A
-malformed metafile raises `Cgm::ClearTextError`, which derives from
-`Cgm::Error`, carries the byte offset of the fault and a `code` naming the
+`Eikogram::Cgm.parse_cleartext` or `Eikogram::Cgm::ClearText.parse` reads the clear-text
+encoding into the same `Eikogram::Cgm::Document` model as the binary path. A
+malformed metafile raises `Eikogram::Cgm::ClearTextError`, which derives from
+`Eikogram::Cgm::Error`, carries the byte offset of the fault and a `code` naming the
 fault (such as `:unterminated_string`, `:omitted_parameter` or
-`:unsupported_precision`). `Cgm::Document#to_cleartext` and
-`Cgm::ClearText.serialize` write the canonical clear-text serialization of
+`:unsupported_precision`). `Eikogram::Cgm::Document#to_cleartext` and
+`Eikogram::Cgm::ClearText.serialize` write the canonical clear-text serialization of
 either a binary or a clear-text document, and serializing again after a
 reparse is stable.
 
@@ -188,8 +188,8 @@ same census, picture and validation pipeline as a binary document.
 
 == WebCGM 2.1 validation
 
-`Cgm::WebCGM.validate(document)` walks a parsed document and returns a
-`Cgm::WebCGM::ValidationReport` whose `diagnostics` carry a `code`, a
+`Eikogram::Cgm::WebCGM.validate(document)` walks a parsed document and returns a
+`Eikogram::Cgm::WebCGM::ValidationReport` whose `diagnostics` carry a `code`, a
 `severity` (`:error` or `:warning`), the `offset` of the offending element
 and a `message`. `valid?` is true when no error-severity diagnostic was
 found, `empty?` when there is no diagnostic at all, and `has_code?` tests
