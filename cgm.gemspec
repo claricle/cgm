@@ -20,14 +20,14 @@ Gem::Specification.new do |spec|
     profile.
   HEREDOC
 
-  spec.homepage = "https://github.com/claricle/cgm"
+  spec.homepage = "https://github.com/claricle/cgm-ruby"
   spec.license = "BSD-3-Clause"
   spec.required_ruby_version = ">= 3.2.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "https://github.com/claricle/cgm/tree/main"
-  spec.metadata["changelog_uri"] = "https://github.com/claricle/cgm/blob/main/CHANGELOG.md"
-  spec.metadata["bug_tracker_uri"] = "https://github.com/claricle/cgm/issues"
+  spec.metadata["source_code_uri"] = "https://github.com/claricle/cgm-ruby/tree/main"
+  spec.metadata["changelog_uri"] = "https://github.com/claricle/cgm-ruby/blob/main/CHANGELOG.md"
+  spec.metadata["bug_tracker_uri"] = "https://github.com/claricle/cgm-ruby/issues"
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.files = Dir.chdir(__dir__) do

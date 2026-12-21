@@ -1,6 +1,6 @@
 = Cgm
 
-image:https://img.shields.io/badge/license-BSD_3--Clause-blue.svg[BSD 3-Clause license, link=https://github.com/claricle/cgm/blob/main/LICENSE]
+image:https://img.shields.io/badge/license-BSD_3--Clause-blue.svg[BSD 3-Clause license, link=https://github.com/claricle/cgm-ruby/blob/main/LICENSE]
 
 Cgm is a pure-Ruby model of CGM (Computer Graphics Metafile). The metafile
 standard ISO/IEC 8632 defines a container for two-dimensional vector and

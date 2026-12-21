@@ -39,4 +39,4 @@ All notable changes to this project are documented in this file.
 - Serialization of a parsed document back to binary, with byte-identical
   round trips as the invariant for every well-formed metafile.
 
-[0.1.0]: https://github.com/claricle/cgm/releases/tag/v0.1.0
+[0.1.0]: https://github.com/claricle/cgm-ruby/releases/tag/v0.1.0
