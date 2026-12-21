@@ -25,9 +25,9 @@ Metrics/AbcSize:
   Exclude:
     - "spec/support/cgm_fixtures.rb"
     - "spec/support/webcgm_fixtures.rb"
-    - "lib/cgm/cleartext/**/*"
-    - "lib/cgm/webcgm.rb"
-    - "lib/cgm/errors.rb"
+    - "lib/eikogram/cgm/cleartext/**/*"
+    - "lib/eikogram/cgm/webcgm.rb"
+    - "lib/eikogram/cgm/errors.rb"
 
 # The clear-text codec and the WebCGM validator restate the tokenizer,
 # element dispatch, number codecs and profile rules of the reference
@@ -35,29 +35,29 @@ Metrics/AbcSize:
 # not profit from the small-method limits.
 Metrics/MethodLength:
   Exclude:
-    - "lib/cgm/cleartext/**/*"
-    - "lib/cgm/webcgm.rb"
-    - "lib/cgm/errors.rb"
+    - "lib/eikogram/cgm/cleartext/**/*"
+    - "lib/eikogram/cgm/webcgm.rb"
+    - "lib/eikogram/cgm/errors.rb"
 
 Metrics/CyclomaticComplexity:
   Exclude:
-    - "lib/cgm/cleartext/**/*"
-    - "lib/cgm/webcgm.rb"
-    - "lib/cgm/errors.rb"
+    - "lib/eikogram/cgm/cleartext/**/*"
+    - "lib/eikogram/cgm/webcgm.rb"
+    - "lib/eikogram/cgm/errors.rb"
 
 Metrics/PerceivedComplexity:
   Exclude:
-    - "lib/cgm/cleartext/**/*"
-    - "lib/cgm/webcgm.rb"
-    - "lib/cgm/errors.rb"
+    - "lib/eikogram/cgm/cleartext/**/*"
+    - "lib/eikogram/cgm/webcgm.rb"
+    - "lib/eikogram/cgm/errors.rb"
 
 # The element record carries the eight fields of one parsed element; the
 # field list is the point of the constructor. The clear-text token stepper
 # carries the token cursor and the delimiter state together.
 Metrics/ParameterLists:
   Exclude:
-    - "lib/cgm/element.rb"
-    - "lib/cgm/cleartext/lexer.rb"
+    - "lib/eikogram/cgm/element.rb"
+    - "lib/eikogram/cgm/cleartext/lexer.rb"
 
 RSpec/ExampleLength:
   Max: 12
