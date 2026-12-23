@@ -38,7 +38,7 @@ jobs:
           bundler-cache: true
 
       - name: Build the gem
-        run: gem build cgm.gemspec
+        run: gem build eikogram-cgm.gemspec
 
       - name: List the built gem
         run: ls -la *.gem
@@ -49,7 +49,7 @@ jobs:
       - name: Push the gem to rubygems.org
         run: |
           set -euo pipefail
-          gem_file=$(ls cgm-*.gem)
+          gem_file=$(ls eikogram-cgm-*.gem)
           if push_out=$(gem push "$gem_file" 2>&1); then
             echo "$push_out"
           else
