@@ -134,9 +134,9 @@ module Eikogram
         # Elements WebCGM 2.1 prohibits, by class and identifier.
         PROHIBITED = [
           [0, 6], [0, 7],
-          [1, 13],
+          [1, 16], [1, 23], [1, 24],
           [2, 8], [2, 9], [2, 10], [2, 11], [2, 12], [2, 13], [2, 14],
-          [2, 15], [2, 19], [2, 20],
+          [2, 15],
           [3, 7], [3, 8], [3, 9], [3, 11], [3, 12],
           [4, 4], [4, 10],
           [5, 1], [5, 5], [5, 9], [5, 21], [5, 26],
@@ -146,7 +146,7 @@ module Eikogram
         # The minimum metafile version each element requires.
         REQUIRED_VERSIONS = {
           [0, 6] => 2, [0, 7] => 2, [0, 8] => 2, [0, 9] => 2,
-          [1, 13] => 2, [1, 14] => 2,
+          [1, 16] => 2, [1, 17] => 2,
           [2, 8] => 2, [2, 9] => 2, [2, 10] => 2, [2, 11] => 2,
           [2, 12] => 2, [2, 13] => 2, [2, 14] => 2, [2, 15] => 2,
           [3, 7] => 2, [3, 8] => 2, [3, 9] => 2, [3, 10] => 2,
@@ -362,11 +362,11 @@ module Eikogram
           when 5 then read_real_precision(cursor, false)
           when 6 then validate_index_precision(cursor)
           when 7 then validate_colour_precision(cursor)
-          when 10 then @seen_font_list = true
-          when 11 then @seen_charset_list = true
-          when 12 then validate_character_coding(cursor)
-          when 13 then validate_name_precision(cursor)
-          when 15 then validate_metafile_element_list
+          when 11 then validate_metafile_element_list
+          when 13 then @seen_font_list = true
+          when 14 then @seen_charset_list = true
+          when 15 then validate_character_coding(cursor)
+          when 16 then validate_name_precision(cursor)
           end
         end
 

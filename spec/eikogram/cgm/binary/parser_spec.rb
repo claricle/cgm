@@ -37,12 +37,12 @@ RSpec.describe Eikogram::Cgm::Binary::Parser do
       expect(CgmFixtures.minimal).to include("\x10\xe2\x00\x08".b)
     end
 
-    it "writes FONT LIST as class 1, identifier 10" do
-      expect(CgmFixtures.minimal).to include("\x11\x5a\x09Helvetica".b)
+    it "writes FONT LIST as class 1, identifier 13" do
+      expect(CgmFixtures.minimal).to include("\x11\xba\x09Helvetica".b)
     end
 
-    it "writes CHARACTER CODING ANNOUNCER as class 1, identifier 12" do
-      expect(CgmFixtures.minimal).to include("\x11\x82\x00\x00".b)
+    it "writes CHARACTER CODING ANNOUNCER as class 1, identifier 15" do
+      expect(CgmFixtures.minimal).to include("\x11\xe2\x00\x00".b)
     end
 
     it "writes SCALING MODE as class 2, identifier 1" do
@@ -79,6 +79,19 @@ RSpec.describe Eikogram::Cgm::Binary::Parser do
   end
 
   describe "the parsed document" do
+    it "uses COLOUR INDEX PRECISION for the maximum and picture colours" do
+      builder = CgmBuilder.new.begin_metafile("indexed")
+      builder.element(1, 8, "\x00\x10".b)
+      builder.element(1, 9, "\xff\xff".b)
+      builder.begin_picture("P").begin_picture_body
+      builder.element(5, 4, "\x01\x23".b)
+      builder.end_picture.end_metafile
+      parsed = Eikogram::Cgm.parse(builder.octets)
+      expect(parsed).to be_valid
+      expect(parameter(parsed, "MAXIMUM COLOUR INDEX").value).to eq(65_535)
+      expect(parameter(parsed, "LINE COLOUR").value).to eq(0x0123)
+    end
+
     it "reads the metafile header and descriptors" do
       expect(document).to be_valid
       expect(document.version).to eq(1)
@@ -138,6 +151,18 @@ RSpec.describe Eikogram::Cgm::Binary::Parser do
   end
 
   describe "a corrupt metafile" do
+    it "keeps the last valid colour index width after an invalid declaration" do
+      builder = CgmBuilder.new.begin_metafile("indexed")
+      builder.element(1, 8, "\x00\x10".b)
+      builder.element(1, 8, "\x00\x0c".b)
+      builder.element(1, 9, "\x01\xff".b)
+      builder.end_metafile
+      parsed = Eikogram::Cgm.parse(builder.octets)
+      expect(parsed.errors.map(&:class)).to eq([Eikogram::Cgm::BadLength])
+      expect(parsed.errors.first.message).to include("COLOUR INDEX PRECISION")
+      expect(parameter(parsed, "MAXIMUM COLOUR INDEX").value).to eq(511)
+    end
+
     it "reports an element header that the metafile cuts in half" do
       parsed = Eikogram::Cgm.parse("\x00".b)
       expect(parsed).to be_empty

@@ -13,7 +13,7 @@ module WebCGMFixtures
     builder.begin_metafile("webcgm")
     builder.metafile_version(version)
     builder.metafile_description(description)
-    builder.element(1, 15, builder.encode_string("DRAWINGPLUS"))
+    builder.element(1, 11, builder.encode_string("DRAWINGPLUS"))
     builder.character_coding_announcer(coding)
     builder.begin_picture("P")
     builder.scaling_mode(scaling, 1)
@@ -54,7 +54,7 @@ module WebCGMFixtures
     builder = CgmBuilder.new
     builder.metafile_version(1)
     builder.metafile_description(DESCRIPTION)
-    builder.element(1, 15, builder.encode_string("DRAWINGPLUS"))
+    builder.element(1, 11, builder.encode_string("DRAWINGPLUS"))
     builder.character_coding_announcer(1)
     builder.begin_picture("P")
     builder.scaling_mode(1, 1)
@@ -156,7 +156,7 @@ module WebCGMFixtures
   def text_with_lists
     builder = prefix
     builder.font_list("Helvetica")
-    builder.element(1, 11, builder.encode_integer(1) +
+    builder.element(1, 14, builder.encode_integer(1) +
                             builder.encode_string(""))
     builder.element(4, 6, append_text_payload(builder))
     finish(builder)

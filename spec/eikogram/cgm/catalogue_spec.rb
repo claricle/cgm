@@ -46,6 +46,42 @@ RSpec.describe Eikogram::Cgm::Catalogue do
     expect(described_class.name(0, 5)).to eq("END PICTURE")
   end
 
+  describe "ISO/IEC 8632 metafile descriptors" do
+    {
+      8 => ["COLOUR INDEX PRECISION", "COLRINDEXPREC"],
+      9 => ["MAXIMUM COLOUR INDEX", "MAXCOLRINDEX"],
+      10 => ["COLOUR VALUE EXTENT", "COLRVALUEEXT"],
+      11 => ["METAFILE ELEMENT LIST", "MFELEMLIST"],
+      12 => ["METAFILE DEFAULTS REPLACEMENT", "BEGMFDEFAULTS"],
+      13 => ["FONT LIST", "FONTLIST"],
+      14 => ["CHARACTER SET LIST", "CHARSETLIST"],
+      15 => ["CHARACTER CODING ANNOUNCER", "CHARCODING"],
+      16 => ["NAME PRECISION", "NAMEPREC"],
+      17 => ["MAXIMUM VDC EXTENT", "MAXVDCEXT"],
+      18 => ["SEGMENT PRIORITY EXTENT", "SEGPRIEXT"],
+      19 => ["COLOUR MODEL", "COLRMODEL"],
+      20 => ["COLOUR CALIBRATION", "COLRCALIB"],
+      21 => ["FONT PROPERTIES", "FONTPROP"],
+      22 => ["GLYPH MAPPING", "GLYPHMAP"],
+      23 => ["SYMBOL LIBRARY LIST", "SYMBOLLIBLIST"],
+      24 => ["PICTURE DIRECTORY", "PICDIR"],
+    }.each do |id, (name, keyword)|
+      it "maps #{name} to class 1, identifier #{id} in both encodings" do
+        names = Eikogram::Cgm::ClearText::Names
+        expect(described_class.name(1, id)).to eq(name)
+        expect(names.canonical_name(1, id)).to eq(keyword)
+        expect(names.lookup(keyword))
+          .to have_attributes(element_class: 1, identifier: id)
+        expect(names.lookup(name)).to eq(names.lookup(keyword))
+      end
+    end
+
+    it "resolves both defaults delimiters to the replacement descriptor" do
+      names = Eikogram::Cgm::ClearText::Names
+      expect(names.lookup("ENDMFDEFAULTS")).to eq(names.lookup("BEGMFDEFAULTS"))
+    end
+  end
+
   it "falls back to a generic name for an element outside the inventory" do
     expect(described_class.name(15, 99)).to eq("CLASS 15 ELEMENT 99")
   end

@@ -9,7 +9,7 @@ RSpec.describe Eikogram::Cgm::Document do
     census = document.census
     expect(census[0]).to eq({ 1 => 1, 2 => 1, 3 => 1, 4 => 1, 5 => 1 })
     expect(census[1]).to eq({ 1 => 1, 3 => 1, 4 => 1, 5 => 1,
-                              6 => 1, 7 => 1, 10 => 1, 12 => 1 })
+                              6 => 1, 7 => 1, 13 => 1, 15 => 1 })
     expect(census[4]).to eq({ 1 => 1, 4 => 1, 7 => 1, 11 => 1, 12 => 1,
                               17 => 1 })
     expect(document.count).to eq(28)

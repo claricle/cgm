@@ -202,20 +202,7 @@ module Eikogram
             bits = Numbers.precision_bits(value)
             raise_unsupported_precision(value) if bits.nil?
             @tokens << format_signed(value)
-            precision_effect(bits, value)
-          end
-
-          def precision_effect(bits, value)
-            effects = {
-              [1, 4] => :integer_precision,
-              [1, 6] => :index_precision,
-              [1, 7] => :colour_precision,
-              [1, 13] => :name_precision,
-              [3, 1] => :vdc_integer_precision,
-            }
-            kind = effects[[@class, @id]]
-            raise_unsupported_precision(value) if kind.nil?
-            [kind, bits]
+            [@spec.apply, bits]
           end
 
           def raise_unsupported_precision(value)
@@ -428,11 +415,15 @@ module Eikogram
                 @cursor.read_unsigned(@state.colour_index_bits, "colour index"),
               )
             else
-              3.times do
-                @tokens << format_unsigned(
-                  @cursor.read_unsigned(@state.colour_bits, "colour component"),
-                )
-              end
+              format_direct_colour
+            end
+          end
+
+          def format_direct_colour
+            3.times do
+              @tokens << format_unsigned(
+                @cursor.read_unsigned(@state.colour_bits, "colour component"),
+              )
             end
           end
 
@@ -490,17 +481,9 @@ module Eikogram
 
           def format_raw_metafile_descriptor
             case @id
-            when 9 then format_raw_colour_value_extent
-            when 11 then format_raw_charset_list
+            when 10 then 2.times { format_direct_colour }
+            when 14 then format_raw_charset_list
             else format_raw_fallback
-            end
-          end
-
-          def format_raw_colour_value_extent
-            6.times do
-              @tokens << format_signed(
-                @cursor.read_signed(@state.integer_bits, "colour value extent"),
-              )
             end
           end
 

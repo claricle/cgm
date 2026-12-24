@@ -177,18 +177,27 @@ module Eikogram
             add.call(%w[INDEXPREC INDEXPRECISION], 1, 6)
             add.call(%w[COLRPREC COLOURPRECISION COLORPRECISION
                         COLRPRECISION], 1, 7)
+            add.call(%w[COLRINDEXPREC COLOURINDEXPRECISION COLORINDEXPRECISION
+                        COLRINDEXPRECISION], 1, 8)
             add.call(%w[MAXCOLRINDEX MAXIMUMCOLOURINDEX MAXCOLOURINDEX
-                        MAXCOLORINDEX], 1, 8)
-            add.call(%w[COLRVALUEEXT COLOURVALUEEXTENT COLORVALUEEXTENT], 1, 9)
-            add.call(%w[FONTLIST], 1, 10)
-            add.call(%w[CHARSETLIST CHARACTERSETLIST], 1, 11)
+                        MAXCOLORINDEX MAXIMUMCOLORINDEX], 1, 9)
+            add.call(%w[COLRVALUEEXT COLOURVALUEEXTENT COLORVALUEEXTENT], 1, 10)
+            add.call(%w[MFELEMLIST METAFILEELEMENTLIST], 1, 11)
+            add.call(%w[BEGMFDEFAULTS METAFILEDEFAULTSREPLACEMENT
+                        ENDMFDEFAULTS], 1, 12)
+            add.call(%w[FONTLIST], 1, 13)
+            add.call(%w[CHARSETLIST CHARACTERSETLIST], 1, 14)
             add.call(%w[CHARCODING CHARACTERCODINGANNOUNCER
-                        CHARACTERCODING], 1, 12)
-            add.call(%w[NAMEPREC NAMEPRECISION], 1, 13)
-            add.call(%w[MAXVDCEXT MAXIMUMVDCEXTENT], 1, 14)
-            add.call(%w[MFELEMLIST METAFILEELEMENTLIST], 1, 15)
-            add.call(%w[BEGMFDEFAULTS METAFILEDEFAULTSREPLACEMENT], 1, 16)
-            add.call(%w[ENDMFDEFAULTS], 1, 16)
+                        CHARACTERCODING], 1, 15)
+            add.call(%w[NAMEPREC NAMEPRECISION], 1, 16)
+            add.call(%w[MAXVDCEXT MAXIMUMVDCEXTENT], 1, 17)
+            add.call(%w[SEGPRIEXT SEGMENTPRIORITYEXTENT], 1, 18)
+            add.call(%w[COLRMODEL COLOURMODEL COLORMODEL], 1, 19)
+            add.call(%w[COLRCALIB COLOURCALIBRATION COLORCALIBRATION], 1, 20)
+            add.call(%w[FONTPROP FONTPROPERTIES], 1, 21)
+            add.call(%w[GLYPHMAP GLYPHMAPPING], 1, 22)
+            add.call(%w[SYMBOLLIBLIST SYMBOLLIBRARYLIST SYMBOLLIST], 1, 23)
+            add.call(%w[PICDIR PICTUREDIR PICTUREDIRECTORY], 1, 24)
           end
 
           def add_picture_descriptors(add)
@@ -212,8 +221,6 @@ module Eikogram
             add.call(%w[INTSTYLEGEOPAT INTERIORSTYLEFORGEOMETRICPATTERN
                         GEOPATDEF], 2, 17)
             add.call(%w[PATTABLE PATTERNTABLE], 2, 18)
-            add.call(%w[SYMBOLLIBLIST SYMBOLLIBRARYLIST SYMBOLLIST], 2, 19)
-            add.call(%w[PICTUREDIR PICTUREDIRECTORY], 2, 20)
           end
 
           def add_controls(add)
@@ -310,11 +317,15 @@ module Eikogram
               [1, 1] => "MFVERSION", [1, 2] => "MFDESC", [1, 3] => "VDCTYPE",
               [1, 4] => "INTEGERPREC", [1, 5] => "REALPREC",
               [1, 6] => "INDEXPREC", [1, 7] => "COLRPREC",
-              [1, 8] => "MAXCOLRINDEX", [1, 9] => "COLRVALUEEXT",
-              [1, 10] => "FONTLIST", [1, 11] => "CHARSETLIST",
-              [1, 12] => "CHARCODING", [1, 13] => "NAMEPREC",
-              [1, 14] => "MAXVDCEXT", [1, 15] => "MFELEMLIST",
-              [1, 16] => "BEGMFDEFAULTS",
+              [1, 8] => "COLRINDEXPREC", [1, 9] => "MAXCOLRINDEX",
+              [1, 10] => "COLRVALUEEXT", [1, 11] => "MFELEMLIST",
+              [1, 12] => "BEGMFDEFAULTS", [1, 13] => "FONTLIST",
+              [1, 14] => "CHARSETLIST", [1, 15] => "CHARCODING",
+              [1, 16] => "NAMEPREC", [1, 17] => "MAXVDCEXT",
+              [1, 18] => "SEGPRIEXT", [1, 19] => "COLRMODEL",
+              [1, 20] => "COLRCALIB", [1, 21] => "FONTPROP",
+              [1, 22] => "GLYPHMAP", [1, 23] => "SYMBOLLIBLIST",
+              [1, 24] => "PICDIR",
               [2, 1] => "SCALEMODE", [2, 2] => "COLRMODE",
               [2, 3] => "LINEWIDTHMODE", [2, 4] => "MARKERSIZEMODE",
               [2, 5] => "EDGEWIDTHMODE", [2, 6] => "VDCEXT",
@@ -323,8 +334,7 @@ module Eikogram
               [2, 12] => "MARKERREP", [2, 13] => "TEXTREP",
               [2, 14] => "FILLREP", [2, 15] => "EDGEREP",
               [2, 16] => "INTSTYLEHATCH", [2, 17] => "INTSTYLEGEOPAT",
-              [2, 18] => "PATTABLE", [2, 19] => "SYMBOLLIBLIST",
-              [2, 20] => "PICTUREDIR",
+              [2, 18] => "PATTABLE",
               [3, 1] => "VDCINTEGERPREC", [3, 2] => "VDCREALPREC",
               [3, 3] => "AUXCOLR", [3, 4] => "TRANSPARENCY",
               [3, 5] => "CLIPRECT", [3, 6] => "CLIP",

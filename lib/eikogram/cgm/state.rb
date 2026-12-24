@@ -27,6 +27,9 @@ module Eikogram
         },
         index_precision: ->(state, params) { state.index_bits = params.bits },
         colour_precision: ->(state, params) { state.colour_bits = params.bits },
+        colour_index_precision: ->(state, params) {
+          state.colour_index_bits = params.bits
+        },
         name_precision: ->(state, params) { state.name_bits = params.bits },
         real_precision: ->(state, params) {
           state.real_precision = params.precision
