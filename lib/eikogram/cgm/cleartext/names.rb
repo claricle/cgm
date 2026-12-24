@@ -359,8 +359,10 @@ module Eikogram
           end
         end
 
-        LOOKUP = build_lookup.freeze
-        CANONICAL = build_canonical
+        # GLOBAL READ-ONLY: the name tables are built once here, deep-frozen
+        # with Ractor.make_shareable and shared with every Ractor.
+        LOOKUP = Ractor.make_shareable(build_lookup)
+        CANONICAL = Ractor.make_shareable(build_canonical)
 
         VOCABULARY_LABELS = {
           coding_announcers: "character coding announcer",

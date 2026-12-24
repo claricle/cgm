@@ -78,8 +78,20 @@ module Eikogram
           CLASS_NAMES.fetch(element_class, "Class #{element_class}")
         end
 
+        # The typed specification of every element in the inventory, keyed by
+        # element class and element identifier.
+        #
+        # GLOBAL READ-ONLY: built once, deep-frozen (Ractor.make_shareable) and
+        # shared with every Ractor through the SPECS constant. A lazy class
+        # ivar memo here would raise Ractor::IsolationError in a worker Ractor.
         def specs
-          @specs ||= Inventory::ENTRIES.to_h do |entry|
+          Eikogram::Cgm.read_only(self, :SPECS) { build_specs }
+        end
+
+        private
+
+        def build_specs
+          Inventory::ENTRIES.to_h do |entry|
             spec = ElementSpec.new(entry[:name], entry[:kind],
                                    vocabulary: entry[:vocabulary],
                                    apply: entry[:apply])

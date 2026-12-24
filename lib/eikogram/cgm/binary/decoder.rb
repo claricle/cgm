@@ -13,99 +13,100 @@ module Eikogram
         # of this slice, and no decoded element changes the component count.
         DIRECT_COLOUR_COMPONENTS = 3
 
-        # The constructors of the two real forms, keyed by the form that the
-        # REAL PRECISION and VDC REAL PRECISION elements declare.
-        REAL_FORMS = {
-          fixed: ->(first, second) { Precision::Real.fixed(first, second) },
-          floating: ->(first, second) {
-            Precision::Real.floating(first, second)
-          },
-        }.freeze
-
-        DECODERS = {
-          empty: ->(_cursor, _state, _vocabulary) { Parameters::Empty.new },
-          raw: ->(cursor, _state, _vocabulary) {
-            Parameters::Raw.new(octets: cursor.read_rest)
-          },
-          integer: ->(cursor, state, _vocabulary) {
-            integer_value(cursor, state)
-          },
-          version: lambda do |cursor, state, _vocabulary|
-            value = integer_value(cursor, state)
-            value && Parameters::Version.new(version: value.value)
-          end,
-          precision: ->(cursor, state, _vocabulary) {
-            precision_value(cursor, state)
-          },
-          real_precision: ->(cursor, state, _vocabulary) {
-            real_precision_value(cursor, state)
-          },
-          vdc_type: lambda do |cursor, state, vocabulary|
-            enumerated = enumerated_value(cursor, state, vocabulary)
-            enumerated && Parameters::VdcType.new(vdc_type: enumerated.meaning)
-          end,
-          coding_announcer: lambda do |cursor, state, vocabulary|
-            enumerated = enumerated_value(cursor, state, vocabulary)
-            next unless enumerated
-
-            Parameters::CodingAnnouncer.new(announcer: enumerated.meaning)
-          end,
-          enum: ->(cursor, state, vocabulary) {
-            enumerated_value(cursor, state, vocabulary)
-          },
-          scaling_mode: ->(cursor, state, _vocabulary) {
-            scaling_mode_value(cursor, state)
-          },
-          string: ->(cursor, _state, _vocabulary) { string_value(cursor) },
-          font_list: ->(cursor, _state, _vocabulary) {
-            font_list_value(cursor)
-          },
-          point_list: ->(cursor, state, _vocabulary) {
-            point_list_value(cursor, state)
-          },
-          extent: ->(cursor, state, _vocabulary) {
-            extent_value(cursor, state)
-          },
-          circle: ->(cursor, state, _vocabulary) {
-            circle_value(cursor, state)
-          },
-          ellipse: ->(cursor, state, _vocabulary) {
-            ellipse_value(cursor, state)
-          },
-          text: ->(cursor, state, _vocabulary) { text_value(cursor, state) },
-          restricted_text: ->(cursor, state, _vocabulary) {
-            restricted_text_value(cursor, state)
-          },
-          colour: ->(cursor, state, _vocabulary) {
-            colour_value(cursor, state)
-          },
-          index: ->(cursor, state, _vocabulary) { index_value(cursor, state) },
-          colour_index: ->(cursor, state, _vocabulary) {
-            colour_index_value(cursor, state)
-          },
-          real: ->(cursor, state, _vocabulary) { real_value(cursor, state) },
-          vdc: ->(cursor, state, _vocabulary) { vdc_value_of(cursor, state) },
-          line_size: lambda do |cursor, state, _vocabulary|
-            size_value(cursor, state, state.line_width_spec_mode)
-          end,
-          marker_size: lambda do |cursor, state, _vocabulary|
-            size_value(cursor, state, state.marker_size_spec_mode)
-          end,
-          edge_size: lambda do |cursor, state, _vocabulary|
-            size_value(cursor, state, state.edge_width_spec_mode)
-          end,
-        }.freeze
+        # Every parameter kind the decoder knows. The catalogue declares one of
+        # these kinds per element, and +decode_parameters+ names each of them.
+        #
+        # GLOBAL READ-ONLY: the kinds are Symbols, not a table of Procs — a
+        # Proc is never shareable, so a worker Ractor could not read the table.
+        KINDS = %i[
+          empty raw integer version precision real_precision vdc_type
+          coding_announcer enum scaling_mode string font_list point_list extent
+          circle ellipse text restricted_text colour index colour_index real
+          vdc line_size marker_size edge_size
+        ].freeze
 
         module_function
 
         def decode(spec, octets, state)
           cursor = Cursor.new(octets)
-          parameters = DECODERS.fetch(spec.kind).call(cursor, state,
-                                                      spec.vocabulary_table)
+          parameters = decode_parameters(spec.kind, cursor, state,
+                                         spec.vocabulary_table)
           return nil unless parameters
           return nil unless cursor.empty?
 
           parameters
+        end
+
+        # Decodes the parameter list of one element kind. The branches restate
+        # the parameter kinds of ISO/IEC 8632-1 one by one, so the dispatch
+        # metrics do not measure this method usefully.
+        #
+        # rubocop:disable-next Metrics/AbcSize
+        # rubocop:disable-next Metrics/MethodLength
+        # rubocop:disable-next Metrics/CyclomaticComplexity
+        # rubocop:disable-next Metrics/PerceivedComplexity
+        def decode_parameters(kind, cursor, state, vocabulary)
+          case kind
+          when :empty
+            Parameters::Empty.new
+          when :raw
+            Parameters::Raw.new(octets: cursor.read_rest)
+          when :integer
+            integer_value(cursor, state)
+          when :version
+            value = integer_value(cursor, state)
+            value && Parameters::Version.new(version: value.value)
+          when :precision
+            precision_value(cursor, state)
+          when :real_precision
+            real_precision_value(cursor, state)
+          when :vdc_type
+            enumerated = enumerated_value(cursor, state, vocabulary)
+            enumerated && Parameters::VdcType.new(vdc_type: enumerated.meaning)
+          when :coding_announcer
+            enumerated = enumerated_value(cursor, state, vocabulary)
+            enumerated && Parameters::CodingAnnouncer.new(
+              announcer: enumerated.meaning,
+            )
+          when :enum
+            enumerated_value(cursor, state, vocabulary)
+          when :scaling_mode
+            scaling_mode_value(cursor, state)
+          when :string
+            string_value(cursor)
+          when :font_list
+            font_list_value(cursor)
+          when :point_list
+            point_list_value(cursor, state)
+          when :extent
+            extent_value(cursor, state)
+          when :circle
+            circle_value(cursor, state)
+          when :ellipse
+            ellipse_value(cursor, state)
+          when :text
+            text_value(cursor, state)
+          when :restricted_text
+            restricted_text_value(cursor, state)
+          when :colour
+            colour_value(cursor, state)
+          when :index
+            index_value(cursor, state)
+          when :colour_index
+            colour_index_value(cursor, state)
+          when :real
+            real_value(cursor, state)
+          when :vdc
+            vdc_value_of(cursor, state)
+          when :line_size
+            size_value(cursor, state, state.line_width_spec_mode)
+          when :marker_size
+            size_value(cursor, state, state.marker_size_spec_mode)
+          when :edge_size
+            size_value(cursor, state, state.edge_width_spec_mode)
+          else
+            raise KeyError, "key not found: #{kind.inspect}"
+          end
         end
 
         def integer_value(cursor, state)
@@ -295,8 +296,12 @@ module Eikogram
         end
 
         def real_precision_of(form, first, second)
-          builder = REAL_FORMS[Catalogue::VOCABULARIES[:real_forms][form]]
-          builder&.call(first, second)
+          case Catalogue::VOCABULARIES[:real_forms][form]
+          when :fixed
+            Precision::Real.fixed(first, second)
+          when :floating
+            Precision::Real.floating(first, second)
+          end
         end
       end
     end
