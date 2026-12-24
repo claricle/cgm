@@ -72,6 +72,14 @@ RSpec.describe Eikogram::Cgm::WebCGM do
   end
 
   describe "version restrictions" do
+    def descriptor_report(id, version)
+      builder = WebCGMFixtures.build_prefix(CgmBuilder.new,
+                                            version: version) do |mf|
+        mf.element(1, id, id == 19 ? mf.encode_index(1) : "")
+      end
+      report_for(WebCGMFixtures.finish(builder))
+    end
+
     it "accepts metafile versions 1 to 4" do
       expect(has_code?(WebCGMFixtures.unsupported_version,
                        :unsupported_metafile_version)).to be(true)
@@ -80,6 +88,33 @@ RSpec.describe Eikogram::Cgm::WebCGM do
     it "requires a metafile version high enough for an element" do
       expect(has_code?(WebCGMFixtures.version_required,
                        :element_requires_version)).to be(true)
+    end
+
+    [
+      [18, "SEGMENT PRIORITY EXTENT", 2],
+      [19, "COLOUR MODEL", 3],
+      [20, "COLOUR CALIBRATION", 3],
+      [21, "FONT PROPERTIES", 3],
+      [22, "GLYPH MAPPING", 3],
+      [23, "SYMBOL LIBRARY LIST", 3],
+      [24, "PICTURE DIRECTORY", 4],
+    ].each do |id, name, minimum|
+      (1...minimum).each do |version|
+        it "reports the version requirement for #{name} in v#{version}" do
+          report = descriptor_report(id, version)
+          message = "#{name} requires metafile version #{minimum}, " \
+                    "but the metafile declares version #{version}"
+          expect(report.diagnostics).to include(
+            have_attributes(code: :element_requires_version, message: message),
+          )
+          expect(report).not_to be_valid
+        end
+      end
+
+      it "raises no version error for #{name} at version #{minimum}" do
+        report = descriptor_report(id, minimum)
+        expect(report.has_code?(:element_requires_version)).to be(false)
+      end
     end
   end
 
