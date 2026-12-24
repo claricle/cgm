@@ -207,11 +207,11 @@ class CgmBuilder
   end
 
   def font_list(*fonts)
-    element(1, 10, fonts.map { |font| encode_string(font) }.join)
+    element(1, 13, fonts.map { |font| encode_string(font) }.join)
   end
 
   def character_coding_announcer(value)
-    element(1, 12, encode_integer(value))
+    element(1, 15, encode_integer(value))
   end
 
   # -- picture descriptors -------------------------------------------------

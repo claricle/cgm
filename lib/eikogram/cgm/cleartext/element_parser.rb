@@ -86,21 +86,7 @@ module Eikogram
           end
           Numbers.push_signed(@out, value, @state.integer_bits, offset,
                               "precision")
-          precision_effect(bits, offset)
-        end
-
-        def precision_effect(bits, offset)
-          key = [@raw.element_class, @raw.identifier]
-          effects = {
-            [1, 4] => :integer_precision,
-            [1, 6] => :index_precision,
-            [1, 7] => :colour_precision,
-            [1, 13] => :name_precision,
-            [3, 1] => :vdc_integer_precision,
-          }
-          kind = effects[key]
-          @cursor.wrong(offset, "unknown precision element") if kind.nil?
-          [kind, bits]
+          [@spec.apply, bits]
         end
 
         def parse_real_precision_parameter
@@ -729,17 +715,9 @@ module Eikogram
 
         def parse_raw_metafile_descriptor
           case @raw.identifier
-          when 9 then parse_raw_colour_value_extent
-          when 11 then parse_raw_charset_list
+          when 10 then 2.times { parse_direct_colour }
+          when 14 then parse_raw_charset_list
           else parse_raw_fallback
-          end
-        end
-
-        def parse_raw_colour_value_extent
-          6.times do
-            value, offset = @cursor.int("colour value extent")
-            Numbers.push_signed(@out, value, @state.integer_bits, offset,
-                                "colour value extent")
           end
         end
 

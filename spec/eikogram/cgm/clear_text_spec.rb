@@ -120,6 +120,29 @@ RSpec.describe Eikogram::Cgm::ClearText do
   end
 
   describe "precision switches" do
+    let(:indexed_text) do
+      <<~CGM
+        BEGMF 'indexed';
+        COLRINDEXPREC 16;
+        MAXCOLRINDEX 65535;
+        COLRVALUEEXT 0 0 0 100 100 100;
+        FONTLIST 'Helvetica';
+        CHARSETLIST STD94 'A';
+        NAMEPREC 8;
+        ENDMF;
+      CGM
+    end
+
+    it "round-trips wide colour indices independently of colour components" do
+      document = Eikogram::Cgm.parse_cleartext(indexed_text)
+      expect(element(document, 1, 9).octets.bytes).to eq([255, 255])
+      expect(element(document, 1, 10).octets.bytes)
+        .to eq([0, 0, 0, 100, 100, 100])
+      expect(element(document, 1, 16).parameters.bits).to eq(8)
+      expect(Eikogram::Cgm.parse(document.to_binary).to_cleartext)
+        .to eq(indexed_text)
+    end
+
     it "narrows a POLYLINE to four octets at an 8-bit VDC precision" do
       document = Eikogram::Cgm.parse_cleartext(ClearTextFixtures.precision_eight)
       line = element(document, 4, 1)

@@ -12,6 +12,7 @@ module Eikogram
           integer_precision: :integer_bits,
           index_precision: :index_bits,
           colour_precision: :colour_bits,
+          colour_index_precision: :colour_index_bits,
           name_precision: :name_bits,
           vdc_integer_precision: :vdc_integer_bits,
         }.freeze

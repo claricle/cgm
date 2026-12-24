@@ -29,6 +29,7 @@ module Eikogram
         integer_precision
         index_precision
         colour_precision
+        colour_index_precision
         name_precision
         real_precision
         vdc_integer_precision
@@ -104,6 +105,8 @@ module Eikogram
           self.index_bits = parameters.bits
         when :colour_precision
           self.colour_bits = parameters.bits
+        when :colour_index_precision
+          self.colour_index_bits = parameters.bits
         when :name_precision
           self.name_bits = parameters.bits
         when :real_precision
