@@ -20,40 +20,26 @@ module Eikogram
       # parameters have been decoded. A transition is applied only when the
       # element decoded cleanly, so a precision element that declares a width
       # the standard does not admit leaves the state unchanged.
-      TRANSITIONS = {
-        vdc_type: ->(state, params) { state.vdc_type = params.vdc_type },
-        integer_precision: ->(state, params) {
-          state.integer_bits = params.bits
-        },
-        index_precision: ->(state, params) { state.index_bits = params.bits },
-        colour_precision: ->(state, params) { state.colour_bits = params.bits },
-        colour_index_precision: ->(state, params) {
-          state.colour_index_bits = params.bits
-        },
-        name_precision: ->(state, params) { state.name_bits = params.bits },
-        real_precision: ->(state, params) {
-          state.real_precision = params.precision
-        },
-        vdc_integer_precision: ->(state, params) {
-          state.vdc_integer_bits = params.bits
-        },
-        vdc_real_precision: ->(state, params) {
-          state.vdc_real_precision = params.precision
-        },
-        colour_selection_mode: ->(state, params) {
-          state.colour_selection_mode = params.meaning
-        },
-        line_width_spec_mode: ->(state, params) {
-          state.line_width_spec_mode = params.meaning
-        },
-        marker_size_spec_mode: ->(state, params) {
-          state.marker_size_spec_mode = params.meaning
-        },
-        edge_width_spec_mode: ->(state, params) {
-          state.edge_width_spec_mode = params.meaning
-        },
-        reset_picture: ->(state, _params) { state.reset_picture! },
-      }.freeze
+      #
+      # +apply+ names the transitions one by one instead of reading a table of
+      # Procs: a Proc is never shareable, so a worker Ractor could not read the
+      # table.
+      TRANSITIONS = %i[
+        vdc_type
+        integer_precision
+        index_precision
+        colour_precision
+        colour_index_precision
+        name_precision
+        real_precision
+        vdc_integer_precision
+        vdc_real_precision
+        colour_selection_mode
+        line_width_spec_mode
+        marker_size_spec_mode
+        edge_width_spec_mode
+        reset_picture
+      ].freeze
       attr_accessor(
         :integer_bits, :index_bits, :colour_bits, :colour_index_bits,
         :name_bits, :vdc_integer_bits, :real_precision, :vdc_real_precision,
@@ -104,8 +90,44 @@ module Eikogram
         PICTURE_DEFAULTS.each { |name, value| public_send("#{name}=", value) }
       end
 
+      # The transitions restate the precision rules of the standard one by one,
+      # so the branch metrics do not measure this dispatch usefully.
+      # rubocop:disable-next Metrics/AbcSize
+      # rubocop:disable-next Metrics/MethodLength
+      # rubocop:disable-next Metrics/CyclomaticComplexity
       def apply(transition, parameters)
-        TRANSITIONS.fetch(transition).call(self, parameters)
+        case transition
+        when :vdc_type
+          self.vdc_type = parameters.vdc_type
+        when :integer_precision
+          self.integer_bits = parameters.bits
+        when :index_precision
+          self.index_bits = parameters.bits
+        when :colour_precision
+          self.colour_bits = parameters.bits
+        when :colour_index_precision
+          self.colour_index_bits = parameters.bits
+        when :name_precision
+          self.name_bits = parameters.bits
+        when :real_precision
+          self.real_precision = parameters.precision
+        when :vdc_integer_precision
+          self.vdc_integer_bits = parameters.bits
+        when :vdc_real_precision
+          self.vdc_real_precision = parameters.precision
+        when :colour_selection_mode
+          self.colour_selection_mode = parameters.meaning
+        when :line_width_spec_mode
+          self.line_width_spec_mode = parameters.meaning
+        when :marker_size_spec_mode
+          self.marker_size_spec_mode = parameters.meaning
+        when :edge_width_spec_mode
+          self.edge_width_spec_mode = parameters.meaning
+        when :reset_picture
+          reset_picture!
+        else
+          raise KeyError, "key not found: #{transition.inspect}"
+        end
       end
     end
   end

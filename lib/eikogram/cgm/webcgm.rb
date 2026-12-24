@@ -158,6 +158,13 @@ module Eikogram
           [1, 24] => 4
         }.freeze
 
+        # GLOBAL READ-ONLY: the profile tables are deep-frozen once here —
+        # Ractor.make_shareable freezes in place — so that a worker Ractor can
+        # validate a document too.
+        [PROHIBITED, REQUIRED_VERSIONS].each do |table|
+          Ractor.make_shareable(table)
+        end
+
         def initialize(document)
           @document = document
           @report = ValidationReport.new
