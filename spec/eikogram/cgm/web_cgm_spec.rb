@@ -84,6 +84,25 @@ RSpec.describe Eikogram::Cgm::WebCGM do
   end
 
   describe "prohibited elements" do
+    {
+      18 => "SEGMENT PRIORITY EXTENT",
+      20 => "COLOUR CALIBRATION",
+      22 => "GLYPH MAPPING",
+    }.each do |id, name|
+      it "rejects #{name} as a prohibited metafile descriptor" do
+        builder = WebCGMFixtures.build_prefix(CgmBuilder.new,
+                                              version: 3) do |mf|
+          mf.element(1, id, "")
+        end
+        report = report_for(WebCGMFixtures.finish(builder))
+
+        expect(report).not_to be_valid
+        expect(report.diagnostics).to contain_exactly(
+          have_attributes(code: :prohibited_element, message: include(name)),
+        )
+      end
+    end
+
     it "counts each prohibited element and requires text lists" do
       report = report_for(WebCGMFixtures.prohibited_elements)
       prohibited = report.diagnostics

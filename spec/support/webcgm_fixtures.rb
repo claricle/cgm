@@ -15,6 +15,7 @@ module WebCGMFixtures
     builder.metafile_description(description)
     builder.element(1, 11, builder.encode_string("DRAWINGPLUS"))
     builder.character_coding_announcer(coding)
+    yield builder if block_given?
     builder.begin_picture("P")
     builder.scaling_mode(scaling, 1)
     builder.vdc_extent(0, 0, 100, 100)
