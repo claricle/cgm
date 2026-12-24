@@ -18,7 +18,7 @@ RSpec.describe Eikogram::Cgm::Catalogue do
 
   it "declares a decoder for every element kind" do
     specs.each_value do |spec|
-      expect(Eikogram::Cgm::Binary::Decoder::DECODERS).to include(spec.kind)
+      expect(Eikogram::Cgm::Binary::Decoder::KINDS).to include(spec.kind)
     end
   end
 

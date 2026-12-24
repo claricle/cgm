@@ -183,6 +183,14 @@ module Eikogram
 
         ENTRIES = (DELIMITERS + METAFILE_DESCRIPTORS + PICTURE_DESCRIPTORS +
                    CONTROLS + PRIMITIVES + ATTRIBUTES + EXTERNALS).freeze
+
+        # GLOBAL READ-ONLY: every table of the inventory is deep-frozen once
+        # here — Ractor.make_shareable freezes in place — so that a worker
+        # Ractor reads the same shareable element data as the main Ractor.
+        [DELIMITERS, METAFILE_DESCRIPTORS, PICTURE_DESCRIPTORS, CONTROLS,
+         PRIMITIVES, ATTRIBUTES, EXTERNALS, ENTRIES].each do |table|
+          Ractor.make_shareable(table)
+        end
       end
     end
   end
